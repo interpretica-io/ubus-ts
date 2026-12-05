@@ -1,0 +1,91 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Security regression tests</description>
+
+    <!-- @page security Security Tests
+          @objective Regression tests for the two defects found in upstream ubus
+          faa929a (lua/ubus.c), each proven both detectable on the vulnerable
+          build (known-bad control) and fixed on the patched build.
+
+          @par Test Groups:
+          - @ref security-bug1_oob - Lua binding out-of-bounds read
+          - @ref security-bug2_recursion - Lua binding unbounded recursion
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare security group environment. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize security group environment. @md</objective>
+            </script>
+        </epilogue>
+
+        <!-- @page security-bug1_oob Lua Binding OOB Read
+              @objective Prove the type-confusion / heap OOB read in
+              ubus_lua_parse_blob is detectable on the vulnerable build and
+              fixed on the patched build.
+
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | build     | vuln / fixed | ubus binding under test |
+
+              @par Expected Results:
+              - build=vuln: ASan reports a heap-buffer-overflow READ (detected).
+              - build=fixed: the non-extended attribute is skipped, no OOB.
+        -->
+        <run name="bug1_oob">
+            <script name="bug1_oob">
+                <objective>
+                    ubus Lua binding OOB read regression.
+                    - build=vuln: the ASan harness must trip (known-bad control).
+                    - build=fixed: the blob_is_extended() guard prevents the OOB.
+                    @md
+                </objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+        </run>
+
+        <!-- @page security-bug2_recursion Lua Binding Unbounded Recursion
+              @objective Prove the unbounded-recursion stack overflow in
+              ubus_lua_parse_blob is detectable on the vulnerable build and
+              bounded by the depth cap on the patched build.
+
+              @par Test Parameters:
+              | Parameter | Values       | Description                     |
+              |===========|==============|=================================|
+              | build     | vuln / fixed | ubus binding under test         |
+              | depth     | 200000       | nesting depth fed to the parser |
+
+              @par Expected Results:
+              - build=vuln: ASan reports a stack-overflow (detected).
+              - build=fixed: the depth cap stops the descent; the parse returns.
+        -->
+        <run name="bug2_recursion">
+            <script name="bug2_recursion">
+                <objective>
+                    ubus Lua binding unbounded-recursion regression.
+                    - build=vuln: the ASan harness must overflow the stack.
+                    - build=fixed: the UBUS_LUA_MAX_BLOB_DEPTH cap stops it.
+                    @md
+                </objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+            <arg name="depth">
+                <value>200000</value>
+            </arg>
+        </run>
+    </session>
+</package>
