@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>ubus Test Suite</description>
+
+    <!-- @page ubus-ts ubus Test Suite
+          @objective Functional and security test suite for the OpenWrt ubus
+          project (ubusd daemon, libubus, and the Lua binding), run against a
+          real daemon built from pinned upstream (libubox 1844187, ubus
+          faa929a) in both a vulnerable and a fixed variant.
+
+          @par Test Groups:
+          - @ref core - ubusd/libubus functional tests (connect, objects, invoke, events)
+          - @ref lua - Lua binding round-trip and type coverage
+          - @ref security - regression tests for the two lua/ubus.c defects, with fixes
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <!-- @page ubus-ts-prologue Test Suite Prologue
+              @objective Prepare test environment for all test groups.
+
+              @par Scenario:
+              -# No special setup is required for this empty test suite skeleton.
+        -->
+        <prologue>
+            <script name="prologue">
+                <objective>
+                    Prepare test environment.
+
+                    - No special setup is required for this skeleton test suite.
+
+                    @md
+                </objective>
+            </script>
+        </prologue>
+
+        <!-- @page ubus-ts-epilogue Test Suite Epilogue
+              @objective Finalize test execution and clean up resources.
+
+              @par Scenario:
+              -# No cleanup actions are required.
+        -->
+        <epilogue>
+            <script name="epilogue">
+                <objective>
+                    Finalize test execution.
+
+                    - No cleanup actions are required for this skeleton test suite.
+
+                    @md
+                </objective>
+            </script>
+        </epilogue>
+
+        <!-- Functional groups first, then the security regressions. -->
+        <run>
+            <package name="core" />
+        </run>
+        <run>
+            <package name="lua" />
+        </run>
+        <run>
+            <package name="security" />
+        </run>
+    </session>
+</package>
