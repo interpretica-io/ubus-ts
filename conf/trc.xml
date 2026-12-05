@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<trc_db unknown_exp_status="passed_ok">
+  <test name="ubus-ts" type="package">
+    <objective>ubus Test Suite</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Test suite prologue</objective>
+        <notes />
+        <iter result="PASSED"><notes /></iter>
+      </test>
+
+      <test name="core" type="package">
+        <objective>Core ubus functional tests</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Core group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="connect" type="script">
+            <objective>Connect and list</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="objects" type="script">
+            <objective>Object registration</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="invoke" type="script">
+            <objective>Method invoke</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="event" type="script">
+            <objective>Event delivery</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Core group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="lua" type="package">
+        <objective>Lua binding functional tests</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Lua group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="roundtrip" type="script">
+            <objective>Round-trip call</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="types" type="script">
+            <objective>All types round-trip</objective>
+            <notes />
+            <iter result="PASSED"><arg name="variant">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="variant">fixed</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Lua group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="security" type="package">
+        <objective>Security regression tests</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>Security group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="bug1_oob" type="script">
+            <objective>Lua binding OOB read</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><notes /></iter>
+          </test>
+          <test name="bug2_recursion" type="script">
+            <objective>Lua binding unbounded recursion</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><arg name="depth">200000</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><arg name="depth">200000</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>Security group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="epilogue" type="script">
+        <objective>Test suite epilogue</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>
