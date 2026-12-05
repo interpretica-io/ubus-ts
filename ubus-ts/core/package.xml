@@ -1,0 +1,88 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Core ubus functional tests</description>
+
+    <!-- @page core Core ubus Tests
+          @objective End-to-end functional coverage of ubusd and libubus
+          against a real daemon: connect, object registration, method invoke,
+          and events.  Run on both the vulnerable and the fixed build to prove
+          the security fixes do not change functional behaviour.
+
+          @par Test Groups:
+          - @ref core-connect - connect and list objects
+          - @ref core-objects - object registration is visible
+          - @ref core-invoke - method invoke and reply
+          - @ref core-event - event send and receive
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare core group environment. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize core group environment. @md</objective>
+            </script>
+        </epilogue>
+
+        <!-- @page core-connect Connect And List
+              @objective A client connects to ubusd and lists objects.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="connect">
+            <script name="connect">
+                <objective>Connect to ubusd and list objects. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+
+        <!-- @page core-objects Object Registration
+              @objective A Lua service registers an object; the CLI must see it.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="objects">
+            <script name="objects">
+                <objective>Registered object must be listed. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+
+        <!-- @page core-invoke Method Invoke
+              @objective Invoke a method on a Lua service and check the reply.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="invoke">
+            <script name="invoke">
+                <objective>Invoke a method and verify the reply. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+
+        <!-- @page core-event Event Delivery
+              @objective Send an event and confirm a listener receives it.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="event">
+            <script name="event">
+                <objective>Send an event; a listener must receive it. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+    </session>
+</package>
