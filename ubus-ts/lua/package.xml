@@ -1,0 +1,60 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Lua binding functional tests</description>
+
+    <!-- @page lua Lua Binding Tests
+          @objective Exercise ubus_lua_parse_blob / ubus_lua_format_blob on both
+          sides of a call against a real ubusd: the benign counterpart of the
+          security regressions.  Well-formed, deeply but legally structured data
+          must round-trip exactly on both the vulnerable and the fixed build.
+
+          @par Test Groups:
+          - @ref lua-roundtrip - synchronous call and reply
+          - @ref lua-types - every blobmsg type, including deep nesting
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>Prepare lua group environment. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize lua group environment. @md</objective>
+            </script>
+        </epilogue>
+
+        <!-- @page lua-roundtrip Round-trip Call
+              @objective A Lua client calls a Lua service; the reply round-trips
+              through the binding.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="roundtrip">
+            <script name="roundtrip">
+                <objective>Synchronous Lua call round-trip. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+
+        <!-- @page lua-types All Types Round-trip
+              @objective Round-trip every blobmsg type the binding emits,
+              including a deeply nested table.
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | variant   | vuln / fixed | ubus build under test   |
+        -->
+        <run name="types">
+            <script name="types">
+                <objective>Round-trip all supported blobmsg types. @md</objective>
+            </script>
+            <arg name="variant"><value>vuln</value><value>fixed</value></arg>
+        </run>
+    </session>
+</package>
