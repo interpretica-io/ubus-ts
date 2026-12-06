@@ -1,22 +1,17 @@
 diff --git a/lua/ubus.c b/lua/ubus.c
-index 0729b11..cefa5cf 100644
+index 0729b11..4c7770f 100644
 --- a/lua/ubus.c
 +++ b/lua/ubus.c
-@@ -23,6 +23,13 @@
+@@ -23,6 +23,8 @@
  #define MODNAME		"ubus"
  #define METANAME	MODNAME ".meta"
  
-+/* Cap nesting depth of ubus_lua_parse_blob() recursion: a client can nest
-+ * blobmsg tables/arrays arbitrarily deep, which otherwise overflows the C
-+ * stack and crashes the (often root) Lua service.  Each level also pushes one
-+ * table plus a key/value pair, so the depth must stay within the LUA_MINSTACK
-+ * slots guaranteed to a C function (see the lua_checkstack() below). */
 +#define UBUS_LUA_MAX_BLOB_DEPTH	16
 +
  static lua_State *state;
  
  struct ubus_lua_connection {
-@@ -49,10 +56,10 @@ struct ubus_lua_subscriber {
+@@ -49,10 +51,10 @@ struct ubus_lua_subscriber {
  };
  
  static int
@@ -29,20 +24,14 @@ index 0729b11..cefa5cf 100644
  {
  	int rv;
  	int idx = 1;
-@@ -61,9 +68,22 @@ ubus_lua_parse_blob_array(lua_State *L, struct blob_attr *attr, size_t len, bool
+@@ -61,9 +63,16 @@ ubus_lua_parse_blob_array(lua_State *L, struct blob_attr *attr, size_t len, bool
  
  	lua_newtable(L);
  
 +	if (depth > UBUS_LUA_MAX_BLOB_DEPTH)
 +		return 1;
 +
-+	/*
-+	 * A C function is only guaranteed LUA_MINSTACK free slots, but this
-+	 * recursion keeps one table per level on the stack plus a key/value
-+	 * pair per entry.  Reserve the room explicitly so a nested message can
-+	 * never push past the Lua stack; bail out with the empty table already
-+	 * on the stack if it cannot be grown.
-+	 */
++	/* recursion pushes a table per level plus a key/value pair */
 +	if (!lua_checkstack(L, 4))
 +		return 1;
 +
@@ -53,7 +42,7 @@ index 0729b11..cefa5cf 100644
  
  		if (rv > 1)
  			lua_rawset(L, -3);
-@@ -75,7 +95,7 @@ ubus_lua_parse_blob_array(lua_State *L, struct blob_attr *attr, size_t len, bool
+@@ -75,7 +84,7 @@ ubus_lua_parse_blob_array(lua_State *L, struct blob_attr *attr, size_t len, bool
  }
  
  static int
@@ -62,7 +51,7 @@ index 0729b11..cefa5cf 100644
  {
  	int len;
  	int off = 0;
-@@ -127,11 +147,11 @@ ubus_lua_parse_blob(lua_State *L, struct blob_attr *attr, bool table)
+@@ -127,11 +136,11 @@ ubus_lua_parse_blob(lua_State *L, struct blob_attr *attr, bool table)
  		break;
  
  	case BLOBMSG_TYPE_ARRAY:
@@ -76,7 +65,7 @@ index 0729b11..cefa5cf 100644
  		break;
  
  	default:
-@@ -321,7 +341,7 @@ ubus_method_handler(struct ubus_context *ctx, struct ubus_object *obj,
+@@ -321,7 +330,7 @@ ubus_method_handler(struct ubus_context *ctx, struct ubus_object *obj,
  		if (!msg)
  			lua_pushnil(state);
  		else
@@ -85,7 +74,7 @@ index 0729b11..cefa5cf 100644
  		lua_call(state, 2, 1);
  		if (lua_isnumber(state, -1))
  			rv = lua_tonumber(state, -1);
-@@ -662,7 +682,7 @@ ubus_lua_signatures_cb(struct ubus_context *c, struct ubus_object_data *o, void
+@@ -662,7 +671,7 @@ ubus_lua_signatures_cb(struct ubus_context *c, struct ubus_object_data *o, void
  	if (!o->signature)
  		return;
  
@@ -94,7 +83,7 @@ index 0729b11..cefa5cf 100644
  }
  
  static int
-@@ -695,7 +715,7 @@ ubus_lua_call_cb(struct ubus_request *req, int type, struct blob_attr *msg)
+@@ -695,7 +704,7 @@ ubus_lua_call_cb(struct ubus_request *req, int type, struct blob_attr *msg)
  		lua_pushnil(L);
  
  	if (msg && L)
@@ -103,7 +92,7 @@ index 0729b11..cefa5cf 100644
  }
  
  static int
-@@ -751,7 +771,7 @@ ubus_event_handler(struct ubus_context *ctx, struct ubus_event_handler *ev,
+@@ -751,7 +760,7 @@ ubus_event_handler(struct ubus_context *ctx, struct ubus_event_handler *ev,
  	lua_remove(state, -2);
  
  	if (lua_isfunction(state, -1)) {
@@ -112,7 +101,7 @@ index 0729b11..cefa5cf 100644
  		lua_call(state, 1, 0);
  	} else {
  		lua_pop(state, 1);
-@@ -838,7 +858,7 @@ ubus_sub_notify_handler(struct ubus_context *ctx, struct ubus_object *obj,
+@@ -838,7 +847,7 @@ ubus_sub_notify_handler(struct ubus_context *ctx, struct ubus_object *obj,
  
  	if (lua_isfunction(state, -1)) {
  		if( msg ){
