@@ -94,11 +94,23 @@
             <iter result="PASSED"><arg name="build">vuln</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><notes /></iter>
           </test>
+          <test name="bug1_regress" type="script">
+            <objective>bug1 fix keeps valid keys</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><notes /></iter>
+          </test>
           <test name="bug2_recursion" type="script">
             <objective>Lua binding unbounded recursion</objective>
             <notes />
             <iter result="PASSED"><arg name="build">vuln</arg><arg name="depth">200000</arg><notes /></iter>
             <iter result="PASSED"><arg name="build">fixed</arg><arg name="depth">200000</arg><notes /></iter>
+          </test>
+          <test name="bug2_luastack" type="script">
+            <objective>Lua value-stack demand bound</objective>
+            <notes />
+            <iter result="PASSED"><arg name="build">vuln</arg><notes /></iter>
+            <iter result="PASSED"><arg name="build">fixed</arg><notes /></iter>
           </test>
           <test name="epilogue" type="script">
             <objective>Security group epilogue</objective>

@@ -4,7 +4,9 @@ tests = [
     'prologue',
     'epilogue',
     'bug1_oob',
+    'bug1_regress',
     'bug2_recursion',
+    'bug2_luastack',
 ]
 
 foreach test : tests

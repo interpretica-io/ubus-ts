@@ -9,7 +9,9 @@
 
           @par Test Groups:
           - @ref security-bug1_oob - Lua binding out-of-bounds read
+          - @ref security-bug1_regress - bug1 fix keeps valid keys
           - @ref security-bug2_recursion - Lua binding unbounded recursion
+          - @ref security-bug2_luastack - Lua value-stack demand bound
     -->
 
     <author mailto="maxim.menshikov@interpretica.io" />
@@ -55,6 +57,34 @@
             </arg>
         </run>
 
+        <!-- @page security-bug1_regress bug1 Fix Keeps Valid Keys
+              @objective Prove the blob_is_extended() guard suppresses only the
+              bogus name read on a non-extended attribute and does not drop a
+              legitimate, named value.
+
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | build     | vuln / fixed | ubus binding under test |
+
+              @par Expected Results:
+              - A well-formed table {name,n,s} round-trips on both builds;
+                the fix changes nothing for valid input.
+        -->
+        <run name="bug1_regress">
+            <script name="bug1_regress">
+                <objective>
+                    bug1 fix no-regression: a well-formed named table must
+                    round-trip on both builds (the guard drops no valid key).
+                    @md
+                </objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
+            </arg>
+        </run>
+
         <!-- @page security-bug2_recursion Lua Binding Unbounded Recursion
               @objective Prove the unbounded-recursion stack overflow in
               ubus_lua_parse_blob is detectable on the vulnerable build and
@@ -85,6 +115,37 @@
             </arg>
             <arg name="depth">
                 <value>200000</value>
+            </arg>
+        </run>
+
+        <!-- @page security-bug2_luastack Lua Value-Stack Demand Bound
+              @objective Prove the bug2 fix bounds the Lua value-stack demand
+              within the LUA_MINSTACK (20) slots guaranteed to a C callback.
+              The harness measures the peak lua_gettop() while parsing nested
+              tables of increasing depth on a real lua_State.
+
+              @par Test Parameters:
+              | Parameter | Values       | Description             |
+              |===========|==============|=========================|
+              | build     | vuln / fixed | ubus binding under test |
+
+              @par Expected Results:
+              - build=vuln: demand grows as depth+1, past the budget (control).
+              - build=fixed: lua_checkstack() plus the depth cap hold the peak
+                demand within the budget at every depth.
+        -->
+        <run name="bug2_luastack">
+            <script name="bug2_luastack">
+                <objective>
+                    ubus Lua binding value-stack demand regression.
+                    - build=vuln: peak slot demand exceeds LUA_MINSTACK.
+                    - build=fixed: lua_checkstack() + depth cap bound it.
+                    @md
+                </objective>
+            </script>
+            <arg name="build">
+                <value>vuln</value>
+                <value>fixed</value>
             </arg>
         </run>
     </session>

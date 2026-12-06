@@ -103,12 +103,17 @@ say "apply fix patches to ubus-fixed"
 build_ubus vuln  "$WORK/ubus"
 build_ubus fixed "$WORK/ubus-fixed"
 
-# -- standalone security harness (libubox only, ASan) -----------------------
+# -- security harness: real libubox blob/blobmsg + a real lua_State, ASan ----
+# It links liblua so the recursion exercises the real Lua value stack (the
+# bug2 Lua-stack measurement) and parses a well-formed table back (the bug1
+# regression); bug1-oob keeps its OOB strlen in instrumented harness code so
+# ASan can see it (system liblua is not ASan-instrumented).
 say "build sec harness (vuln + fixed)"
-clang -fsanitize=address -g -O1 -I "$WORK/libubox" -I "$WORK" \
+LUA_FLAGS="$(pkg-config --cflags --libs lua5.1 2>/dev/null || echo -llua)"
+clang -fsanitize=address -g -O1 -I "$WORK/libubox" -I "$WORK" $LUA_FLAGS \
       -o "$WORK/sec_vuln"  "$HERE/src/sec_harness.c" \
       "$WORK/libubox/blob.c" "$WORK/libubox/blobmsg.c" -lpthread
-clang -fsanitize=address -g -O1 -DUBUS_TS_FIXED -I "$WORK/libubox" -I "$WORK" \
+clang -fsanitize=address -g -O1 -DUBUS_TS_FIXED -I "$WORK/libubox" -I "$WORK" $LUA_FLAGS \
       -o "$WORK/sec_fixed" "$HERE/src/sec_harness.c" \
       "$WORK/libubox/blob.c" "$WORK/libubox/blobmsg.c" -lpthread
 # libubox includes itself as <libubox/...>; give it a self-named view.
